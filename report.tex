@@ -1,0 +1,336 @@
+% !TeX program = xelatex
+
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setmainfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt[Script=Default]{Courier New}
+\newfontfamily\cyrillicfont{Times New Roman}[Script=Cyrillic]
+\usepackage{amsmath,amssymb,graphicx,array}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xcolor,listings}
+\usepackage[unicode,hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\taskhead}[1]{\par\textbf{#1}\par}
+% Сохранять ASCII-дефис U+002D при копировании кода из PDF.
+\lstset{literate={-}{{\char45}}1}
+\lstdefinestyle{commands}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,framerule=0pt,framesep=6pt,
+  xleftmargin=6pt,xrightmargin=6pt,
+  breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false
+}
+
+\begin{document}
+\sloppy
+\begin{titlepage}
+{\large\bfseries Отчёт по лабораторной работе\par}
+\textbf{По дисциплине:} Математический анализ (3 семестр)
+
+\textbf{На тему:} Численное вычисление кратных интегралов.
+Исследование и оптимизация динамической системы
+\vspace{1cm}
+
+\textbf{Вариант № 6}
+
+\textbf{Выполнили} студенты гр. K 1.2:
+
+\textit{Исаев С.Д., Акматов М.Э., Луковцев М.Г., Тепляков А.А.}
+
+\textbf{Дата выполнения:} [12.12.2026]
+\vspace{0.7cm}
+
+\textbf{Цель работы}
+
+Научиться оценивать чувствительность динамической системы и пределы прогноза её поведения средствами дифференциального исчисления функций нескольких переменных, настраивать систему аналитически и проверять результаты численно.
+
+Дополнительная часть посвящена численному вычислению двойных и тройных интегралов и выбору системы координат для описания области интегрирования.
+\vspace{0.5cm}
+
+\textbf{Условия выполнения}
+
+ОС: macOS (Darwin 25.2.0). Python 3.12.3. NumPy 2.2.6.
+Matplotlib 3.10.6. Сборка отчёта: XeLaTeX.
+Результаты получены запуском демонстрационного скрипта
+\texttt{experiments.py}.
+\end{titlepage}
+
+\taskhead{Порядок выполнения}
+% \begin{enumerate}
+% \item[2.2] Область описана в цилиндрических координатах, вычислен якобиан.
+% Интеграл вычислен аналитически и методом средних прямоугольников.
+% Построены изображение области и график ошибки; результаты сопоставлены
+% в таблице. Выполнена проверка объёма.
+% \item[3.5] Для задачи оптимизации затрат вычислено аналитическое решение.
+% Выполнен градиентный спуск с постоянным и убывающим шагами.
+% Построены траектории на фоне линий уровня, сопоставлены точки минимума,
+% затраты и числа итераций.
+% \end{enumerate}
+
+\newpage
+
+\section{Численное вычисление двойных интегралов}
+
+\clearpage
+
+\section{Тройные интегралы и замена координат}
+
+
+% \newpage
+% \setcounter{section}{1}
+% \section{Тройные интегралы и замена координат}
+% \setcounter{subsection}{1}
+% \subsection{Цилиндрические координаты}
+% \taskhead{Исходные данные и аналитическое решение}
+% Для варианта 1 заданы $R=1$, $H=2$. Рассматривается интеграл
+% \[
+% I=\iiint_\Omega(1+x^2+y^2+z)\,dx\,dy\,dz,
+% \quad \Omega=\{x^2+y^2\leq1,\ y\geq0,\ 0\leq z\leq2\}.
+% \]
+% Область представляет половину цилиндра радиуса 1 и высоты 2.
+% В цилиндрических координатах
+% \[
+% x=r\cos\theta,\quad y=r\sin\theta,\quad z=z,
+% \qquad 0\leq r\leq1,\quad0\leq\theta\leq\pi,\quad0\leq z\leq2.
+% \]
+% Условие $y\geq0$ ограничивает угол полуоборотом. Матрица частных
+% производных даёт якобиан
+% \[
+% J=\det\begin{pmatrix}
+% \cos\theta&-r\sin\theta&0\\
+% \sin\theta&r\cos\theta&0\\0&0&1
+% \end{pmatrix}=r(\cos^2\theta+\sin^2\theta)=r.
+% \]
+% Следовательно, $dx\,dy\,dz=r\,dr\,d\theta\,dz$, а преобразованная
+% функция с учётом якобиана равна $g(r,\theta,z)=(1+r^2+z)r$.
+% Последовательное интегрирование даёт
+% \[
+% \begin{aligned}
+% I&=\int_0^\pi\int_0^1\int_0^2(1+r^2+z)r\,dz\,dr\,d\theta\\
+% &=\pi\int_0^1\left[(1+r^2)z+\frac{z^2}{2}\right]_0^2r\,dr\\
+% &=\pi\int_0^1(4r+2r^3)\,dr
+% =\pi\left[2r^2+\frac{r^4}{2}\right]_0^1
+% =\frac{5\pi}{2}\approx7.853981634.
+% \end{aligned}
+% \]
+% Для проверки объёма исходная функция заменяется на 1, а якобиан сохраняется:
+% \[
+% V=\int_0^\pi\int_0^1\int_0^2r\,dz\,dr\,d\theta
+% =\pi=\frac{\pi R^2H}{2}.
+% \]
+
+% \taskhead{Программный результат и сравнение}
+% Использована трёхмерная формула средних прямоугольников.
+% При $n$ отрезках по каждой координате шаги равны
+% $h_r=1/n$, $h_\theta=\pi/n$, $h_z=2/n$; значения $g$ вычисляются
+% в центрах всех $n^3$ ячеек.
+% Вызов демонстрационной функции из папки лабораторной:
+% \begin{lstlisting}[style=commands]
+% from examples.report_example import midpoint_cylinder
+
+% print(midpoint_cylinder(8))               # 7.841709787671397
+% print(midpoint_cylinder(8, volume=True))  # 3.141592653589793
+% \end{lstlisting}
+% В собственном отчёте приводится вызов реализованной студентом функции
+% из \texttt{solution.py}. Все значения образца воспроизводятся командой
+% \begin{lstlisting}[style=commands]
+% python examples/report_example.py
+% \end{lstlisting}
+% Для результата $I_n$ абсолютная ошибка равна $\Delta_n=|I_n-I|$,
+% относительная --- $\delta_n=\Delta_n/|I|$.
+% Например, при $n=8$:
+% \[
+% \Delta_8=\left|7.841709787671397-\frac{5\pi}{2}\right|
+% \approx0.0122718463,\qquad
+% \delta_8\approx\frac{0.0122718463}{7.853981634}=0.0015625.
+% \]
+% Ошибки рассчитаны до округления. Результаты приведены
+% в таблице~\ref{tab:integrals}; $h=1/n$ --- нормированный шаг.
+% Запись \texttt{e-03} в таблицах означает множитель $10^{-3}$.
+% \begin{table}[htbp]
+% \centering\small
+% \caption{Сравнение численного интеграла с $I=5\pi/2$}
+% \label{tab:integrals}
+% \begin{tabular}{|r|r|r|r|r|}\hline
+% $n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$\\\hline
+% 8 & 0.125000 & 7.841709788 & 1.227185e-02 & 1.562500e-03 \\
+% 16 & 0.062500 & 7.850913672 & 3.067962e-03 & 3.906250e-04 \\
+% 32 & 0.031250 & 7.853214644 & 7.669904e-04 & 9.765625e-05 \\
+% 64 & 0.015625 & 7.853789886 & 1.917476e-04 & 2.441406e-05 \\
+% \hline\end{tabular}
+% \end{table}
+% Объём на всех четырёх сетках получен равным $3.141592653589793$:
+% расхождение с числовым значением $\pi$ в выполненном расчёте равно нулю.
+% Это согласуется с тем, что преобразованная функция объёма $r$ линейна
+% и метод средних прямоугольников интегрирует её точно с учётом округления.
+
+% \taskhead{Графическая проверка}
+% На рисунке~\ref{fig:cylinder} показана область интегрирования с равным
+% масштабом пространственных осей. На рисунке~\ref{fig:error}
+% представлена зависимость абсолютной ошибки от шага в логарифмическом масштабе.
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=0.67\linewidth]{examples/report_figures/cylinder.pdf}
+% \caption{Половина цилиндра при $R=1$, $H=2$}
+% \label{fig:cylinder}
+% \end{figure}
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=0.75\linewidth]{examples/report_figures/integration_error.pdf}
+% \caption{Абсолютная ошибка метода средних прямоугольников}
+% \label{fig:error}
+% \end{figure}
+% \taskhead{Вывод}
+% При удвоении числа разбиений ошибка уменьшается в четыре раза,
+% что согласуется со вторым порядком метода. При $n=64$ относительная
+% ошибка составляет примерно $0.0024414\%$. Объём совпал с геометрическим
+% значением; это подтверждает корректность границ и множителя якобиана
+% в данной проверке, но само по себе не доказывает точность основного интеграла.
+
+
+\clearpage
+
+\section{Исследование и оптимизация динамической системы}
+
+\subsection{Равновесие и чувствительность}
+
+$\mu = 150 \; \textit{запросов/с на реплику}; \;\; \lambda = 1350 \; \textit{запросов/с}; \;\; c = 10 \; \textit{реплик}$
+
+\begin{enumerate}
+    \item $[\dot{q}] = [\lambda] = [\mu c u] = \textit{запросы/с}; \;\; [\dot{c}] = \textit{реплики/с}; \;\; [k] = 1/c; \;\; u\;\; \text{и} \;\; u_0 \;\; \text{безразмерны}$.
+
+    Если $\mu c \le \lambda$, то $\mu c u < \lambda$ (т.к. $u < 1$), поэтому в таком случае $\dot{q} = \lambda - \mu c u > 0$, а значит равновесие ($\dot{q} = 0$) никогда не наступит.
+
+    \item Найдём равновесную длину очереди $q^*$:
+
+    \vspace{0.3cm}
+    
+    $\dot{q} = 0 => \lambda - \mu c u = 0 => u = \frac{\lambda}{\mu c} = \rho = \frac{1350}{150 \cdot 10} = 0,9$
+
+    $u = \rho = \frac{q^*}{1+q^*} => \rho + \rho q^* = q^* => q^*(1 - \rho) = \rho => q^* = \frac{\rho}{1 - \rho} = \frac{0,9}{1 - 0,9} = 9 \; \textit{запросов}$
+
+    \vspace{0.3cm}
+
+    По закону Литтла выразим задержку $T$ через параметры $\lambda, \mu$ и $c$:
+
+    $T = \frac{q^*}{\lambda} = \frac{\rho}{(1-\rho)\lambda} = \frac{\lambda \mu c}{\mu c (\mu c - \lambda) \lambda} = \frac{1}{\mu c - \lambda} = \frac{1}{s} = \frac{1}{150 \cdot 10 - 1350} = \frac{1}{150} \; c$
+
+    \item Частные производные $T$ по параметарм $\lambda, \mu$ и $c$:
+
+    \vspace{0.3cm}
+
+    $T_{\lambda} = \frac{1}{(\mu c - \lambda)^2} = \frac{1}{s^2}$
+
+    \vspace{0.3cm}
+
+    $T_{\mu} = - \frac{c}{(\mu c - \lambda)^2} = -\frac{c}{s^2}$
+    
+    \vspace{0.3cm}
+
+    $T_{c} = - \frac{\mu}{(\mu c - \lambda)^2} = -\frac{\mu}{s^2}$
+
+    \vspace{0.4cm}
+
+    Значение частных производных рабочей точке:
+
+    $T_{\lambda} = \frac{1}{22500}; \;\; T_\mu = -\frac{1}{2250}; \;\; T_c = -\frac{1}{150}$
+
+    Производные характеризуют изменение задержки в секундах при единичном изменении соответствующего параметра.
+
+    \vspace{0.4cm}
+
+    Дифференциал $T$:
+
+    $dT = \frac{1}{s^2}d\lambda - \frac{c}{s^2}d\mu - \frac{\mu}{s^2}dc$
+
+    \vspace{0.4cm}
+
+    Уравнение касательной плоскости к поверхности $T = T(\lambda, c)$:
+
+    $T_{\textit{кас}} = \frac{1}{150} + \frac{1}{22500}(\lambda-1350) - \frac{1}{150}(c - 10) \;\;\;\; (c)$
+
+    \vspace{0.2cm}
+
+    Это уравнение задаёт линейный прогноз задержки: $T_{\textit{кас}} \approx T_0 + dT$
+
+    \item Производная $T(\lambda, c)$ по направлению вектора $l$ $(\Delta\lambda, \Delta c)$:
+
+    $$D_{l} T = \frac{T_\lambda \Delta \lambda + T_c \Delta c}{\sqrt{\Delta\lambda^2 + \Delta c^2}} = \frac{\Delta\lambda - \mu \Delta c}{s^2\sqrt{\Delta\lambda^2 + \Delta c^2}} = \frac{\Delta\lambda - 150 \Delta c}{150^2\sqrt{\Delta\lambda^2 + \Delta c^2}}$$
+
+    \vspace{0.3cm}
+
+    Направление, вдоль которого $T$ не меняется:
+
+    $$D_l T = \frac{\Delta\lambda - 150 \Delta c}{150^2\sqrt{\Delta\lambda^2 + \Delta c^2}} = 0$$
+
+    $$\Delta\lambda - 150 \Delta c = 0$$
+
+    $$\Delta\lambda = 150 \Delta c$$
+
+    $$l = (150t; \;t), \;\;\; T = T(1350 + 150t; \; 10 +t)$$
+
+    \vspace{0.2cm}
+
+    Докажем, что вдоль этого направления $T$ не меняется:
+
+    $$T = \frac{1}{\mu c - \lambda} = \frac{1}{150 \cdot (10 + t) - (1350 + 150 t)} = \frac{1}{1500 + 150t - 1350 - 150t} = \frac{1}{150} = T_0 = const$$
+
+    Уравнение линий уровня:
+
+    $$T(\lambda, c) = \frac{1}{\mu c - \lambda} = T_0$$
+
+    $$\mu c - \lambda = \frac{1}{T_0}$$
+
+    $$ c(\lambda) = \frac{\frac{1}{T_0} + \lambda}{\mu}, \; \text{где $T_0$ и $\mu$ - параметры} $$
+
+    График линий уровня при $\mu = 150$:
+
+    \begin{figure}[h]
+        \centering
+        \includegraphics[width=0.9\linewidth]{figures/3_1_4.png}
+        \caption{Линии уровня $T(\lambda, c)$ при $\mu = 150$}
+    \end{figure}
+
+    \item Градиент $T$ в плоскости $(\lambda, c)$:
+
+    $$grad\;T = \bigg(\frac{1}{s^2}; -\frac{\mu}{s^2}\bigg)$$
+
+    В рабочей точке $grad \; T = \bigg(\frac{1}{22500}; -\frac{1}{150}\bigg)$
+
+    \vspace{0.3cm}
+
+    Эластичности $T$ по $\lambda$ и $c$:
+
+    $E_\lambda = \frac{\lambda}{T} T_\lambda$
+
+    $E_c = \frac{c}{T} T_c$
+
+    \vspace{0.2cm}
+
+    В рабочей точке:
+
+    $E_\lambda = \frac{1350}{\frac{1}{150}} \cdot \frac{1}{22500} = 9$
+
+    $E_c = \frac{10}{\frac{1}{150}} \cdot (-\frac{1}{150}) = -10$
+
+    \vspace{0.4cm}
+
+    Рост трафика на 1 \% приводит к росту задержки на 9 \%, а рост ресурса - к уменьшению задержки на 10 \%. Ресурс влияет на задержку сильнее.
+    
+\end{enumerate}
+
+
+\clearpage
+\section*{Заключение по лабораторной работе}
+
+
+\section*{Источник исходных данных}
+Условие лабораторной работы \texttt{main.tex}, вариант 6.
+\end{document}
