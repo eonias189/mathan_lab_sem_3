@@ -4,10 +4,20 @@
 \usepackage{fontspec}
 \usepackage{polyglossia}
 \setdefaultlanguage{russian}
-\setmainfont{Times New Roman}
-\setmonofont{Courier New}
-\newfontfamily\cyrillicfonttt[Script=Default]{Courier New}
-\newfontfamily\cyrillicfont{Times New Roman}[Script=Cyrillic]
+\IfFontExistsTF{Times New Roman}{
+  \setmainfont{Times New Roman}
+  \newfontfamily\cyrillicfont[Script=Cyrillic]{Times New Roman}
+}{
+  \setmainfont{Liberation Serif}
+  \newfontfamily\cyrillicfont[Script=Cyrillic]{Liberation Serif}
+}
+\IfFontExistsTF{Courier New}{
+  \setmonofont{Courier New}
+  \newfontfamily\cyrillicfonttt[Script=Default]{Courier New}
+}{
+  \setmonofont{Liberation Mono}
+  \newfontfamily\cyrillicfonttt[Script=Default]{Liberation Mono}
+}
 \usepackage{amsmath,amssymb,graphicx,array}
 \usepackage[margin=2cm]{geometry}
 \usepackage{xcolor,listings}
@@ -292,7 +302,14 @@ $\mu = 150 \; \textit{запросов/с на реплику}; \;\; \lambda = 1
 
     Докажем, что вдоль этого направления $T$ не меняется:
 
-    $$T = \frac{1}{\mu c - \lambda} = \frac{1}{150 \cdot (10 + t) - (1350 + 150 t)} = \frac{1}{1500 + 150t - 1350 - 150t} = \frac{1}{150} = T_0 = const$$
+    \[
+    \begin{aligned}
+        T &= \frac{1}{\mu c - \lambda}
+           = \frac{1}{150 \cdot (10 + t) - (1350 + 150t)}\\
+          &= \frac{1}{1500 + 150t - 1350 - 150t}
+           = \frac{1}{150} = T_0 = \mathrm{const}.
+    \end{aligned}
+    \]
 
     Уравнение линий уровня:
 
@@ -459,6 +476,144 @@ $s = 150\; \textit{запросов/с}; \;\; T = \frac{1}{150} \; \textit{с}; 
     
 \end{enumerate}
 
+\clearpage
+\subsection{Динамика регулятора}
+
+\taskhead{Исходные данные и модель}
+По данным приложения Б для варианта 6 на вход поступает $\lambda=1350$ запросов/с,
+а одна реплика обрабатывает до $\mu=150$ запросов/с. В рабочей точке
+выделено 10 реплик. Теперь число реплик $c(t)$ меняется вместе с длиной
+очереди $q(t)$ по закону
+\[
+    \dot q=\lambda-\mu c\,u(q),\qquad
+    \dot c=kc\left(\frac{u(q)}{u_0}-1\right),\qquad
+    u(q)=\frac{q}{1+q}.
+\]
+Здесь $u_0\in(0,1)$ — целевая загрузка, а коэффициент $k>0$ (с$^{-1}$)
+задаёт скорость реакции регулятора. Если загрузка выше цели, регулятор
+добавляет реплики, если ниже — сокращает их число. В модели ресурс
+меняется непрерывно.
+
+\begin{enumerate}
+    \item \textbf{Найти положение равновесия $(q^*,c^*)$.}
+
+    В равновесии одновременно выполняются $\dot q=0$ и $\dot c=0$.
+    Начнём со второго уравнения. Поскольку $k>0$ и $c^*>0$, ресурс
+    перестаёт меняться только при $u(q^*)=u_0$. Отсюда
+    \[
+        \frac{q^*}{1+q^*}=u_0
+        \quad\Longrightarrow\quad q^*(1-u_0)=u_0
+        \quad\Longrightarrow\quad \boxed{q^*=\frac{u_0}{1-u_0}}.
+    \]
+    Чтобы очередь тоже оставалась постоянной, за секунду нужно обработать
+    столько же запросов, сколько поступает. Поэтому
+    \[
+        \lambda=\mu c^*u_0
+        \quad\Longrightarrow\quad
+        \boxed{c^*=\frac{\lambda}{\mu u_0}=\frac{9}{u_0}}.
+    \]
+    Например, при $u_0=0{,}9$ получаем $q^*=9$ и $c^*=10$.
+    Это рабочая точка из п.~3.1. При другой цели регулятор подберёт
+    другое число реплик даже при том же потоке запросов.
+
+    \item \textbf{Найти матрицу Якоби в равновесии и объяснить, почему
+    $\partial\dot c/\partial c=0$ в этой точке.}
+
+    Обозначим правые части уравнений через $F_1=\dot q$ и $F_2=\dot c$.
+    Так как $u'(q)=1/(1+q)^2$, получаем четыре частные производные
+    \[
+    \begin{aligned}
+        \frac{\partial F_1}{\partial q}&=-\frac{\mu c}{(1+q)^2},
+        &\frac{\partial F_1}{\partial c}&=-\mu u(q),\\[4pt]
+        \frac{\partial F_2}{\partial q}&=\frac{kc}{u_0(1+q)^2},
+        &\frac{\partial F_2}{\partial c}&=k\left(\frac{u(q)}{u_0}-1\right).
+    \end{aligned}
+    \]
+    При вычислении последней производной мы фиксируем очередь.
+    Если $q=q^*$, то $u(q^*)=u_0$ и скобка равна нулю при любом $c$.
+    Изменение числа реплик сначала повлияет на скорость обработки запросов.
+    Регулятор отреагирует, когда из-за этого изменится очередь.
+
+    В равновесии $1+q^*=1/(1-u_0)$ и $\mu c^*=\lambda/u_0$.
+    Подставим эти значения в производные и запишем матрицу Якоби
+    через положительную величину $A$.
+    \[
+        A=\mu c^*u'(q^*)=\frac{\lambda(1-u_0)^2}{u_0},
+        \qquad
+        J=\begin{pmatrix}
+            -A & -\mu u_0\\[3pt]
+            \dfrac{kA}{\mu u_0} & 0
+        \end{pmatrix}.
+    \]
+
+    \pagebreak[3]
+    \item \textbf{Найти собственные числа, проверить устойчивость
+    и определить порог появления колебаний.}
+
+    Для малых отклонений $\varepsilon=(q-q^*,c-c^*)^{\mathsf T}$
+    используем линейное приближение $\dot\varepsilon=J\varepsilon$.
+    Найдём собственные числа матрицы $J$ из уравнения
+    \[
+        \det(J-\nu I)=
+        \begin{vmatrix}
+            -A-\nu & -\mu u_0\\[3pt]
+            \dfrac{kA}{\mu u_0} & -\nu
+        \end{vmatrix}
+        =\nu^2+A\nu+kA=0.
+    \]
+    Найдём корни и определим, при каком $k$ дискриминант $D$ отрицателен.
+    \[
+    \begin{aligned}
+        \nu_{1,2}&=\frac{-A\pm\sqrt{D}}{2}, \qquad D=A(A-4k),\\[4pt]
+        D<0 &\quad\Longleftrightarrow\quad k>k_*,
+        \qquad \boxed{k_*=\frac{A}{4}=\frac{\lambda(1-u_0)^2}{4u_0}}.
+    \end{aligned}
+    \]
+    \begin{itemize}
+        \setlength{\itemsep}{2pt}
+        \item При $0<k<k_*$ оба корня вещественные и отрицательные,
+        так как $0<\sqrt D<A$. Отклонения затухают без колебаний.
+        \item При $k=k_*$ корни совпадают и равны $-A/2<0$.
+        Это граница колебательного режима.
+        \item При $k>k_*$ получаем комплексную пару
+        $\nu_{1,2}=-A/2\pm i\sqrt{4kA-A^2}/2$.
+        Возникают колебания, амплитуда которых в линейном приближении
+        убывает пропорционально $e^{-At/2}$.
+    \end{itemize}
+    Вещественные части корней отрицательны, поэтому равновесие
+    \textbf{локально асимптотически устойчиво при любом $k>0$}.
+    При $k>k_*$ регулятор может добавить столько реплик, что загрузка
+    упадёт ниже цели. Тогда он сократит ресурс, и загрузка снова вырастет.
+    Такие колебания называют флаппингом.
+
+    \item \textbf{Вычислить параметры для трёх целевых загрузок
+    и исследовать поведение системы при $u_0\to1$.}
+
+    При $u_0=0{,}75$ получаем $q^*=0{,}75/0{,}25=3$ и $c^*=9/0{,}75=12$.
+    Вычислим $A$ и порог колебаний для этой загрузки.
+    \[
+        A=\frac{1350\cdot 0{,}25^2}{0{,}75}=112{,}5~\text{с}^{-1},
+        \qquad k_*=\frac{112{,}5}{4}=28{,}125~\text{с}^{-1}.
+    \]
+    \begin{center}
+    \begin{tabular}{|c|c|c|c|c|}\hline
+        $u_0$ & $q^*$, запросов & $c^*$, реплик & $A$, с$^{-1}$ & $k_*$, с$^{-1}$\\ \hline
+        $0{,}60$ & $1{,}5$ & $15$ & $360$     & $90$       \\
+        $0{,}75$ & $3$     & $12$ & $112{,}5$ & $28{,}125$ \\
+        $0{,}90$ & $9$     & $10$ & $15$      & $3{,}75$   \\ \hline
+    \end{tabular}
+    \end{center}
+\end{enumerate}
+
+\begin{samepage}
+\taskhead{Вывод}
+При росте целевой загрузки с $60\%$ до $90\%$ требуется на 5 реплик
+меньше, но очередь в равновесии становится в 6 раз длиннее, а порог
+колебаний снижается в 24 раза. При $u_0\to1$ имеем $c^*\to9$,
+$q^*\to\infty$, $A\to0$ и $k_*\to0$. Поэтому любой фиксированный $k>0$
+вблизи полной загрузки превысит порог. После малого возмущения возникнут
+колебания, которые с уменьшением $A$ будут затухать всё медленнее.
+\end{samepage}
 
 \clearpage
 \section*{Заключение по лабораторной работе}
