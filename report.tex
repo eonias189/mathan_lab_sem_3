@@ -615,6 +615,145 @@ $q^*\to\infty$, $A\to0$ и $k_*\to0$. Поэтому любой фиксиров
 колебания, которые с уменьшением $A$ будут затухать всё медленнее.
 \end{samepage}
 
+\subsection{Оптимизация затрат}
+
+\taskhead{Исходные данные:}
+
+$$ \lambda = 1350, \;\; \mu_1 = \mu = 150, \;\; \mu_2 = 200, \;\; N = 18 $$
+
+$$ a = 2, \;\; b = 3 $$
+
+$$ \Phi(c_1, c_2) = a(c_1 + c_2) + b\lambda\bigg(\frac{1}{\mu_1c_1-\lambda} + \frac{1}{\mu_2c_2 - \lambda}\bigg), \quad \mu_ic_i > \lambda $$
+
+\begin{enumerate}
+    \item \textbf{Объяснить, почему в точке минимума производная $\Phi$ по любому направлению равна нулю и, следовательно, $grad \Phi = 0$. Найти стационарную точку и выразить $c_i^*$ через базовую нагрузку $R_i = \lambda/\mu_i$.}
+
+    \vspace{0.3cm}
+
+    По необходимому условию экстремума в точке минимума частная производная $\Phi$ по любой переменной равна 0, поэтому $grad \Phi$ равен нулевому вектору. Так как производная по направлению равна скалярному произведению градиента в этой точке на вектор направления, то она тоже равна 0.
+
+    \vspace{0.3cm}
+
+    Найдём точку, в которой производные $\Phi$ по обеим переменным равны 0:
+
+    $$\Phi'_{c_1} = a - \frac{b\lambda\mu_1}{(\mu_1c_1 - \lambda)^2} = 0 $$
+    
+    $$(\mu_1c_1 - \lambda)^2 = \frac{b\lambda\mu_1}{a} $$
+    
+    $$ \mu_1c_1 = \lambda + \sqrt{\frac{b\lambda\mu_1}{a}} $$
+    
+    $$c_1 = \frac{\lambda}{\mu_1} + \sqrt{\frac{b}{a} \cdot \frac{\lambda}{\mu_1}} = R_1 + \sqrt{\frac{b}{a}} \cdot \sqrt{R_1}$$
+
+    Аналогично $\Phi'_{c_2} = 0 => c_2 = R_2 + \sqrt{\frac{b}{a}} \cdot \sqrt{R_2}$
+
+    \vspace{0.3cm}
+
+    $c^*_1 = \frac{1350}{150} + \sqrt{\frac{3}{2}} \cdot \sqrt{\frac{1350}{150}} = 9 + 3\sqrt{\frac{3}{2}} \approx 12,67$
+
+    $c^*_2 = \frac{1350}{200} + \sqrt{\frac{3}{2} \cdot \frac{1350}{200}} = 6,75 + \frac{45\sqrt{2}}{20} \approx 9,93$
+
+    \vspace{0.3cm}
+
+    Стационарная точка: $(12,67; \;9,93)$
+
+    \item \textbf{Доказать, что найденная точка — точка минимума. Вычислить $c^*_1$ и сравнить затраты первого звена при исходном $c$ и при $c^*_1$.}
+
+    Найдём вторые производные $\Phi$:
+
+    $\Phi''_{c_1c_1} = \frac{2b\lambda\mu_1^2}{(\mu_1c_1 - \lambda)^3}$
+
+    $\Phi''_{c_1c_2} = \Phi''_{c_2c_1} = 0$
+
+    $\Phi''_{c_2c_2} = \frac{2b\lambda\mu_2^2}{(\mu_2c_2 - \lambda)^3}$
+
+    \vspace{0.3cm}
+
+    Так как $b > 0, \;\; \lambda > 0, \;\; \mu_i > 0, \;\; \mu_ic_i > \lambda$, то $\Phi''_{c_ic_i} > 0$.
+
+    Гессиан: $\Phi''_{c_1c_1}\Phi''_{c_2c_2} - (\Phi''_{c_1c_2})^2 = \Phi''_{c_1c_1}\Phi''_{c_2c_2} > 0$
+
+    $\Phi''_{c_1c_1} > 0$, значит найденная точка - точка минимума.
+
+    \vspace{0.3cm}
+
+    Вычислим затраты первого звена при исходном $c$ и при $c^*_1$:
+
+    $\Phi_1(c_1) = ac_1 + \frac{b\lambda}{\mu_1c_1 - \lambda}$
+
+    $\Phi_1(c) = \Phi_1(10) = 2 \cdot 10 + \frac{3 \cdot 1350}{150 \cdot 10 - 1350} = 20 + 27 = 47$
+
+    $\Phi_1(c^*_1) \approx \Phi_1(12,67) \approx 32,6$
+
+    \item \textbf{Найти оптимальную целевую загрузку $u^*_0 = \lambda/(\mu_1c^*_1)$ и соответствующий порог $k^*$ из подраздела 3.3.}
+
+    \vspace{0.3cm}
+
+    $u^*_0 = \frac{\lambda}{\mu_1 c^*_1} \approx \frac{1350}{150 \cdot 12,67} \approx 0,71$
+
+    $k^* = \frac{\lambda(1-u^*_0)^2}{4u^*_0} \approx \frac{1350(1 - 0,71)^2}{4 \cdot 0,71} \approx 39,94 \; \textit{с}^{-1}$
+
+    \item \textbf{Общий ресурс ограничен: $c_1+c_2 = N$. Из равенства нулю производной $\Phi$ по направлению $(1, −1)$ получить условие оптимального распределения ресурса и найти $c_1, c_2$ численно. Получить то же условие методом Лагранжа.}
+
+    \vspace{0.3cm}
+
+    $$D_{(1, \;-1)}\Phi = grad \Phi \cdot (1, \;-1) = \bigg(a - \frac{b\lambda\mu_1}{(\mu_1 c_1 - \lambda)^2}\bigg) - \bigg(a - \frac{b\lambda \mu_2}{(\mu_2 c_2 - \lambda)^2}\bigg) = 0$$
+
+    $$ \frac{\mu_1}{(\mu_1 c_1 - \lambda)^2} = \frac{\mu_2}{(\mu_2 c_2 - \lambda)^2} $$
+
+    $$ c_1 + c_2 = N => c_2 = N - c_1 $$
+
+    $$ \frac{\mu_1}{(\mu_1 c_1 - \lambda)^2} = \frac{\mu_2}{(\mu_2 (N - c_1) - \lambda)^2} $$
+
+    $$ \frac{150}{(150c_1-1350)^2} = \frac{200}{(200(18 - c_1) - 1350)^2}$$
+
+    $$ \bigg(\frac{2250 - 200c_1}{150c_1 - 1350}\bigg)^2 =  \frac{4}{3}$$
+
+    $$ s_1, s_2 > 0 =>  \begin{cases}
+        2250 - 200c_1 > 0 \\
+        150c_1 - 1350 > 0
+    \end{cases} => \begin{cases}
+        9 < c_1 < 11,25 \\
+        6,75 < c_2 < 9
+    \end{cases}$$
+
+    $$ \frac{2250 - 200c_1}{150c_1 - 1350} = \frac{2}{\sqrt{3}} $$
+
+    \[\begin{cases}
+        c_1 = 18 - \frac{9\sqrt{3}}{2} \approx 10,21 \\
+        c_2 = \frac{9\sqrt{3}}{2} \approx 7,79
+    \end{cases}\]
+
+    \vspace{0.4cm}
+
+    Метод Лагранжа:
+
+    $\Phi(c_1, c_2) = a(c_1 + c_2) + b\lambda(\frac{\mu_1}{\mu_1c_1 - \lambda} + \frac{\mu_2}{\mu_2c_2 - \lambda})$
+
+    $F(c_1, c_2) = c_1 + c_2 - N = 0$
+
+    $L(c_1, c_2, v) = \Phi(c_1, c_2) + vF(c_1, c_2)$
+
+    $$\begin{cases}
+        L'_{c_1} = 0 \\
+        L'_{c_2} = 0 \\
+        L'_v = 0
+    \end{cases}$$
+
+    $$\begin{cases}
+        a - \frac{b\lambda\mu_1}{(\mu_1c_1 - \lambda)^2} + v = 0 \\
+        a - \frac{b\lambda\mu_2}{(\mu_2c_2 - \lambda)^2} + v = 0 \\
+        c_1 + c_2 - N = 0
+    \end{cases}$$
+
+    $$\begin{cases}
+        \frac{b\lambda\mu_1}{(\mu_1c_1 - \lambda)^2} = \frac{b\lambda\mu_2}{(\mu_2c_2 - \lambda)^2} \\
+        c_2 = N - c_1
+    \end{cases}$$
+
+    Это в точности то же условие, что было получено через приравнивание нулю частной производной по направлению $(1, \;-1)$.
+    
+\end{enumerate}
+
 \clearpage
 \section*{Заключение по лабораторной работе}
 
