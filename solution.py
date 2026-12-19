@@ -1,4 +1,4 @@
-"""Численные методы для разделов 3.5 и 3.6. Единица времени — секунда."""
+"""Численные методы для разделов 2, 3.5 и 3.6. Единица времени — секунда."""
 from collections import deque
 from dataclasses import dataclass
 
@@ -210,3 +210,16 @@ def day(u0, k, lam, mu, a, b, initial, dt=0.001, tau=0.01, block=6):
     if mismatch > 1e-9:
         raise ValueError("Не совпадают состояния на границах блоков")
     return DayResult(float(total.sum()*dt/DAY), qmax, cmax, mismatch)
+
+
+def midpoint_triple(f, bounds, n):
+    """Интеграл по прямоугольному блоку. Якобиан входит в f."""
+    if len(bounds) != 3 or n <= 0 or not isinstance(n, (int, np.integer)):
+        raise ValueError("Нужны три интервала и целое число разбиений n > 0")
+    steps = [(right - left) / n for left, right in bounds]
+    centers = [left + (np.arange(n) + 0.5) * step
+               for (left, _), step in zip(bounds, steps)]
+    grid = np.meshgrid(*centers, indexing="ij", sparse=True)
+    # Если функция не зависит от угла, учитываем все n ячеек и по этой оси.
+    values = np.broadcast_to(f(*grid), (n, n, n))
+    return float(np.sum(values, dtype=float) * np.prod(steps))

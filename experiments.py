@@ -1,4 +1,4 @@
-"""Вариант 6. Запуск: python experiments.py [3.5|3.6]."""
+"""Вариант 6. Запуск: python experiments.py [2|2.1|2.2|2.3|3.5|3.6]."""
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
@@ -231,13 +231,137 @@ def realistic():
     draw_day(path, *contour_grid())
 
 
+def draw_half_cylinder():
+    radius = 1
+    height = 4
+    theta = np.linspace(0, np.pi, 100)
+
+    fig = plt.figure(figsize=(6, 7), layout="constrained")
+    ax = fig.add_subplot(projection="3d")
+
+    # Изогнутая стенка.
+    angle, z = np.meshgrid(theta, [0, height])
+    ax.plot_surface(
+        radius * np.cos(angle), radius * np.sin(angle), z,
+        color="steelblue", alpha=0.35,
+    )
+
+    # Два основания: полукруги на высотах 0 и H.
+    r, angle = np.meshgrid(np.linspace(0, radius, 20), theta)
+    for level in (0, height):
+        ax.plot_surface(
+            r * np.cos(angle), r * np.sin(angle), np.full_like(r, level),
+            color="steelblue", alpha=0.35,
+        )
+        ax.plot(radius * np.cos(theta), radius * np.sin(theta),
+                zs=level, color="navy")
+
+    # Плоская грань в плоскости y = 0.
+    x, z = np.meshgrid([-radius, radius], [0, height])
+    ax.plot_surface(x, np.zeros_like(x), z, color="orange", alpha=0.35)
+    ax.text(0, 0, height / 2, "$y=0$")
+
+    ax.plot([0, 0], [0, radius], [height, height], color="black")
+    ax.text(0, radius / 2, height, "$R=1$")
+    ax.plot([-radius, -radius], [0, 0], [0, height], color="black")
+    ax.text(-radius, 0, height / 2, "$H=4$")
+
+    ax.set(xlabel="$x$", ylabel="$y$", zlabel="$z$",
+           xlim=(-radius, radius), ylim=(0, radius), zlim=(0, height))
+    ax.set_box_aspect((2 * radius, radius, height))
+    ax.view_init(elev=25, azim=-55)
+    save(fig, "2_2_half_cylinder")
+
+
+def draw_boxes():
+    fig = plt.figure(figsize=(9, 4), layout="constrained")
+    for index, angle in enumerate((np.pi / 6, 0), start=1):
+        ax = fig.add_subplot(1, 2, index, projection="3d")
+        u = np.array([0, 2, 2, 0, 0])
+        v = np.array([0, 0, 2, 2, 0])
+        x = u * np.cos(angle) - v * np.sin(angle)
+        y = u * np.sin(angle) + v * np.cos(angle)
+        for z in (0, 3):
+            ax.plot(x, y, zs=z, color=BLUE)
+        for i in range(4):
+            ax.plot([x[i]] * 2, [y[i]] * 2, [0, 3], color=GREEN)
+        labels = "xyz" if index == 1 else "uvw"
+        ax.set(xlabel=labels[0], ylabel=labels[1], zlabel=labels[2],
+               title="Исходная область" if index == 1 else "После замены")
+        ax.set_box_aspect((np.ptp(x), np.ptp(y), 3))
+        ax.set(xlim=(x.min(), x.max()), ylim=(0, y.max()), zlim=(0, 3))
+        ax.view_init(24, -68)
+    save(fig, "2_1_boxes")
+
+
+def draw_hemisphere():
+    fig = plt.figure(figsize=(6, 4), layout="constrained")
+    ax = fig.add_subplot(projection="3d")
+    theta = np.linspace(0, 2 * np.pi, 100)
+    angle, phi = np.meshgrid(theta, np.linspace(0, np.pi / 2, 40))
+    ax.plot_surface(np.sin(phi) * np.cos(angle), np.sin(phi) * np.sin(angle),
+                    np.cos(phi), color=BLUE, alpha=0.36)
+    ax.plot(np.cos(theta), np.sin(theta), zs=0, color=BLUE)
+    ax.plot([0, 1], [0, 0], [0, 0], color=RED)
+    ax.text(0.35, 0, 0.04, "$R=1$")
+    ax.text(-0.45, -0.65, 0, "$z=0$")
+    ax.set(xlabel="x", ylabel="y", zlabel="z", xlim=(-1, 1),
+           ylim=(-1, 1), zlim=(0, 1))
+    ax.set_box_aspect((2, 2, 1))
+    save(fig, "2_3_hemisphere")
+
+
+def compare_integrals(task, bounds, integrand, jacobian, exact, volume):
+    sizes = np.array([8, 16, 32, 64])
+    errors = []
+    print(f"{task}: I={exact:.12g}, V={volume:.12g}")
+    print("n   h1 h2 h3   I_n   abs_error   rel_error   V_n   volume_error")
+    for n in sizes:
+        result = s.midpoint_triple(integrand, bounds, n)
+        measured = s.midpoint_triple(jacobian, bounds, n)
+        error = abs(result - exact)
+        errors.append(error)
+        steps = [(b - a) / n for a, b in bounds]
+        print(n, *(f"{value:.12g}" for value in
+                   (*steps, result, error, error / abs(exact), measured, abs(measured - volume))))
+
+    fig, ax = plt.subplots(figsize=(6, 3.1), layout="constrained")
+    ax.loglog(1 / sizes, errors, "o-", color=BLUE)
+    ax.set_xticks(1 / sizes, [f"1/{n}" for n in sizes])
+    ax.minorticks_off()
+    ax.set(xlabel="Нормированный шаг h", ylabel="Абсолютная ошибка",
+           title=f"Задача {task}. Метод средних прямоугольников")
+    save(fig, task.replace(".", "_") + "_error")
+
+
+def run_section_2(part="2"):
+    if part in ("2", "2.1"):
+        draw_boxes()
+        compare_integrals("2.1", ((0, 2), (0, 2), (0, 3)),
+                          lambda u, v, w: u**2 + v**2 + w**2,
+                          lambda u, v, w: 1, 68, 12)
+    if part in ("2", "2.2"):
+        draw_half_cylinder()
+        compare_integrals("2.2", ((0, 1), (0, np.pi), (0, 4)),
+                          lambda r, theta, z: (1 + r**2 + z) * r,
+                          lambda r, theta, z: r, 7 * np.pi, 2 * np.pi)
+    if part in ("2", "2.3"):
+        draw_hemisphere()
+        compare_integrals("2.3", ((0, 1), (0, 2 * np.pi), (0, np.pi / 2)),
+                          lambda r, theta, phi: r**4 * np.cos(phi)**2 * np.sin(phi),
+                          lambda r, theta, phi: r**2 * np.sin(phi),
+                          2 * np.pi / 15, 2 * np.pi / 3)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("part", nargs="?", choices=["3.5", "3.6"])
+    parser.add_argument("part", nargs="?", choices=["2", "2.1", "2.2", "2.3", "3.5", "3.6"])
     part = parser.parse_args().part
-    if part != "3.6":
+    if part is None or part.startswith("2"):
+        run_section_2(part or "2")
+    if part in (None, "3.5"):
         differences()
         dynamics()
         allocation()
-    if part != "3.5":
+    if part in (None, "3.6"):
         realistic()
