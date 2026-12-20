@@ -33,6 +33,73 @@ def save(fig, name):
     fig.savefig(FIGURES / (name+".pdf"), metadata={"CreationDate": None})
     plt.close(fig)
 
+def run_section_1():
+    """Раздел 1: двойные интегралы, вариант 6 (a=2, b=2)."""
+    a, b = 2.0, 2.0
+
+    ns = [4, 8, 16, 32, 64]
+    I1_exact = s.I1_analytic(a, b)
+    I2_exact = s.I2_analytic(a, b)
+    print(f"Вариант 6: a={a}, b={b}")
+    print(f"I1 exact = {I1_exact:.12f}  (= 44/3)")
+    print(f"I2 exact = {I2_exact:.12f}  (= 8/3)")
+
+    rows1, rows2 = [], []
+    for n in ns:
+        m1 = s.midpoint_2d(s.f1, 0, a, 0, b, n)
+        t1 = s.trapezoid_2d(s.f1, 0, a, 0, b, n)
+        rows1.append((n, a/n, b/n, m1, abs(m1-I1_exact), t1, abs(t1-I1_exact)))
+
+        g = lambda xi, eta: s.g_triangle(xi, eta, a, b)
+        m2 = s.midpoint_2d(g, 0, 1, 0, 1, n)
+        t2 = s.trapezoid_2d(g, 0, 1, 0, 1, n)
+        rows2.append((n, 1/n, m2, abs(m2-I2_exact), t2, abs(t2-I2_exact)))
+
+    print("\nI1 (прямоугольник): n, hx, hy, mid, err_mid, trap, err_trap")
+    for r in rows1:
+        print(f"{r[0]:3d} {r[1]:.4f} {r[2]:.4f} "
+              f"{r[3]:.10f} {r[4]:.3e} {r[5]:.10f} {r[6]:.3e}")
+
+    print("\nI2 (треугольник): n, h, mid, err_mid, trap, err_trap")
+    for r in rows2:
+        print(f"{r[0]:3d} {r[1]:.4f} "
+              f"{r[2]:.10f} {r[3]:.3e} {r[4]:.10f} {r[5]:.3e}")
+
+    # Графики ошибок
+    h1 = np.array([r[1] for r in rows1])
+    em1 = np.array([r[4] for r in rows1])
+    et1 = np.array([r[6] for r in rows1])
+    h2 = np.array([r[1] for r in rows2])
+    em2 = np.array([r[3] for r in rows2])
+    et2 = np.array([r[5] for r in rows2])
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), layout="constrained")
+    for ax, h, em, et, title in [
+        (axes[0], h1, em1, et1, "I1 (прямоугольник)"),
+        (axes[1], h2, em2, et2, "I2 (треугольник)"),
+    ]:
+        m = em > 0
+        ax.loglog(h[m], em[m], "o-", color=BLUE, label="средние прямоугольники")
+        m = et > 0
+        ax.loglog(h[m], et[m], "s-", color=RED, label="трапеции")
+        ax.set_xlabel("шаг h")
+        ax.set_ylabel("абсолютная ошибка")
+        ax.set_title(title)
+        ax.grid(True, which="both", ls=":")
+        ax.legend()
+    save(fig, "1_errors")
+
+    # Области интегрирования
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9, 4), layout="constrained")
+    left.add_patch(plt.Rectangle((0, 0), a, b, fill=False, edgecolor=BLUE, lw=2))
+    left.set(xlim=(-0.1*a, 1.1*a), ylim=(-0.1*b, 1.1*b), aspect="equal",
+             xlabel="x", ylabel="y", title="I1: прямоугольник [0,2]×[0,2]")
+    right.plot([0, a, 0, 0], [0, 0, b, 0], color=RED, lw=2)
+    right.fill([0, a, 0], [0, 0, b], color=RED, alpha=0.15)
+    right.set(xlim=(-0.1*a, 1.1*a), ylim=(-0.1*b, 1.1*b), aspect="equal",
+              xlabel="x", ylabel="y", title="I2: треугольник x/2+y/2≤1")
+    save(fig, "1_domains")
+
 
 @lru_cache(maxsize=256)
 def run_day(u, k, dt=DT):
@@ -355,9 +422,12 @@ def run_section_2(part="2"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("part", nargs="?", choices=["2", "2.1", "2.2", "2.3", "3.5", "3.6"])
+    parser.add_argument("part", nargs="?",
+                    choices=["1", "2", "2.1", "2.2", "2.3", "3.5", "3.6"])
     part = parser.parse_args().part
-    if part is None or part.startswith("2"):
+    if part == "1":
+        run_section_1()
+    elif part is None or part.startswith("2"):
         run_section_2(part or "2")
     if part in (None, "3.5"):
         differences()
@@ -365,3 +435,5 @@ if __name__ == "__main__":
         allocation()
     if part in (None, "3.6"):
         realistic()
+
+    

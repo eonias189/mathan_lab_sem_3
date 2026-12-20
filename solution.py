@@ -223,3 +223,50 @@ def midpoint_triple(f, bounds, n):
     # Если функция не зависит от угла, учитываем все n ячеек и по этой оси.
     values = np.broadcast_to(f(*grid), (n, n, n))
     return float(np.sum(values, dtype=float) * np.prod(steps))
+
+
+def f1(x, y):
+    """Подынтегральная функция для I1."""
+    return x**2 + x*y + y**2
+
+
+def I1_analytic(a, b):
+    """Аналитическое значение I1 = ∫₀ᵃ∫₀ᵇ (x²+xy+y²) dy dx."""
+    return a**3*b/3 + a**2*b**2/4 + a*b**3/3
+
+
+def I2_analytic(a, b):
+    """Аналитическое значение I2 = ∬_D (x+y) dx dy, D: x/a+y/b≤1, x,y≥0."""
+    return a*b*(a + b)/6
+
+
+def midpoint_2d(func, ax, bx, ay, by, n):
+    """Метод средних прямоугольников на прямоугольнике [ax,bx]×[ay,by]."""
+    if n <= 0 or not isinstance(n, (int, np.integer)):
+        raise ValueError("n должно быть целым положительным")
+    hx = (bx - ax) / n
+    hy = (by - ay) / n
+    xs = ax + (np.arange(n) + 0.5) * hx
+    ys = ay + (np.arange(n) + 0.5) * hy
+    X, Y = np.meshgrid(xs, ys, indexing="ij")
+    return float(hx * hy * np.sum(func(X, Y)))
+
+
+def trapezoid_2d(func, ax, bx, ay, by, n):
+    """Метод трапеций на прямоугольнике [ax,bx]×[ay,by]."""
+    if n <= 0 or not isinstance(n, (int, np.integer)):
+        raise ValueError("n должно быть целым положительным")
+    hx = (bx - ax) / n
+    hy = (by - ay) / n
+    xs = ax + np.arange(n + 1) * hx
+    ys = ay + np.arange(n + 1) * hy
+    wx = np.ones(n + 1); wx[0] = wx[-1] = 0.5
+    wy = np.ones(n + 1); wy[0] = wy[-1] = 0.5
+    X, Y = np.meshgrid(xs, ys, indexing="ij")
+    W = np.outer(wx, wy)
+    return float(hx * hy * np.sum(W * func(X, Y)))
+
+
+def g_triangle(xi, eta, a, b):
+    """Преобразованная подынтегральная функция для I2 с якобианом ab(1-ξ)."""
+    return (a*xi + b*(1 - xi)*eta) * a*b*(1 - xi)
